@@ -171,7 +171,7 @@
 
       <!-- Practice Workspace Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-        <div class="lg:col-span-8 space-y-4 min-w-0">
+        <div id="pColWrap" class="lg:col-span-8 space-y-4 min-w-0">
           <!-- Empty state when filter matches nothing -->
           <div id="pEmptyState" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-3">
             <p class="text-base font-semibold">조건에 해당하는 문제가 없습니다.</p>
@@ -190,8 +190,8 @@
           </div>
 
           <!-- Active Practice Question Card -->
-          <div id="pCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div id="pCard" class="flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 h-[calc(100dvh-250px)] min-h-[420px] sm:h-[calc(100dvh-220px)] sm:min-h-[500px]">
+            <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
               <div class="flex flex-wrap items-center gap-2">
                 <span id="pExamBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]"></span>
                 <span id="pNumBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
@@ -203,17 +203,16 @@
               </button>
             </div>
 
-            <div class="space-y-4">
+            <div id="pCardBody" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-4 py-3 pr-1">
               <h2 id="pTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
               <div id="pExhibit" class="hidden"></div>
               <div id="pOptions" class="space-y-2.5"></div>
+              <!-- Immediate Explanation Box -->
+              <div id="pExplainBox" class="hidden rounded-xl border p-4 space-y-2 text-sm"></div>
             </div>
 
-            <!-- Immediate Explanation Box -->
-            <div id="pExplainBox" class="hidden rounded-xl border p-4 space-y-2 text-sm"></div>
-
             <!-- Prev / Re-try / Next Footer -->
-            <div class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
               <button id="pPrevBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40">
                 ← 이전 문제
               </button>
@@ -290,7 +289,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         <!-- Left: Question Workspace -->
-        <div class="lg:col-span-8 space-y-4 min-w-0">
+        <div id="eColWrap" class="lg:col-span-8 space-y-4 min-w-0">
           <!-- Slim Exam Focus Mode Bar -->
           <div id="eFocusBar" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs tabular-nums">
             <span id="eFocusTimer" class="font-mono font-bold text-sm">150:00</span>
@@ -301,8 +300,8 @@
             </div>
           </div>
 
-          <div id="eCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div id="eCard" class="flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 h-[calc(100dvh-250px)] min-h-[420px] sm:h-[calc(100dvh-220px)] sm:min-h-[500px]">
+            <div class="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
               <div class="flex items-center gap-2">
                 <span id="qNumberBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]">1번</span>
                 <span id="qSubjectLabel" class="text-xs text-[var(--muted-foreground)]">1과목 : 정보전송일반</span>
@@ -313,15 +312,14 @@
               </button>
             </div>
 
-            <div class="space-y-4">
+            <div id="eCardBody" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-4 py-3 pr-1">
               <h2 id="qTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
               <div id="qExhibit" class="hidden"></div>
               <div id="qOptions" class="space-y-2.5"></div>
+              <div id="gradedExplainBox" class="hidden rounded-lg border p-3.5 text-sm space-y-1.5"></div>
             </div>
 
-            <div id="gradedExplainBox" class="hidden rounded-lg border p-3.5 text-sm space-y-1.5"></div>
-
-            <div class="pt-4 border-t border-[var(--border)] flex items-center justify-between gap-2">
+            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
               <button id="prevBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40">
                 ← 이전 문제
               </button>
@@ -423,21 +421,22 @@
     <!-- ==================== VIEW 3: FULL SYLLABUS CONCEPT STUDY ==================== -->
     <section id="viewSummary" class="hidden space-y-4 sm:space-y-5">
       <!-- Progress Overview -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div id="cProgressCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 space-y-2.5 sm:space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg sm:text-xl font-bold">정보통신기사 필기 전 범위 개념 마스터</h2>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">노베이스부터 합격까지! 카테고리별 핵심 개념을 읽고 공부 완료 체크(✓)를 해보세요.</p>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-xl font-bold truncate">정보통신기사 필기 전 범위 개념 마스터</h2>
+            <p class="hidden sm:block text-xs sm:text-sm text-[var(--muted-foreground)]">노베이스부터 합격까지! 카테고리별 핵심 개념을 읽고 공부 완료 체크(✓)를 해보세요.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="cTotalPercentBadge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">완료 0% (0/0)</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="cTotalPercentBadge" class="px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">완료 0% (0/0)</span>
+            <button id="cProgressToggleBtn" type="button" class="sm:hidden px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">과목별 진도 ▾</button>
           </div>
         </div>
-        <div id="cSubjectProgressGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+        <div id="cSubjectProgressGrid" class="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
       </div>
 
       <!-- Concept Filters & Search -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div id="cFilterCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-1.5">
           <button data-csubj="all" class="c-subj-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer touch-manipulation">전 과목</button>
           <button data-csubj="1" class="c-subj-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer touch-manipulation">1과목</button>
@@ -451,10 +450,19 @@
             <button data-cview="list" type="button" class="c-view-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer touch-manipulation">목록</button>
             <button data-cview="cheat" type="button" class="c-view-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer touch-manipulation">📋 치트시트</button>
           </div>
+          <button id="cFocusEnterBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:opacity-85 cursor-pointer touch-manipulation">집중 보기</button>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <input id="cSearchInput" type="search" placeholder="개념·변조·프로토콜·공사업법 검색..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm text-[var(--foreground)]" />
           <button id="cResetBtn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer touch-manipulation">초기화</button>
+        </div>
+      </div>
+
+      <!-- Slim Concept Focus Mode Bar -->
+      <div id="cFocusBar" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs tabular-nums">
+        <span id="cFocusProgress" class="font-bold text-[var(--foreground)] truncate">1 / 45</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="cFocusExitBtn" type="button" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer touch-manipulation">전체화면 끄기</button>
         </div>
       </div>
 
@@ -925,6 +933,8 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   const pEmptyState = document.getElementById("pEmptyState");
   const pShowAllBtn = document.getElementById("pShowAllBtn");
   const pCard = document.getElementById("pCard");
+  const pCardBody = document.getElementById("pCardBody");
+  const pColWrap = document.getElementById("pColWrap");
   const pExamBadge = document.getElementById("pExamBadge");
   const pNumBadge = document.getElementById("pNumBadge");
   const pSubjLabel = document.getElementById("pSubjLabel");
@@ -966,6 +976,8 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     pMobileFilterSummary.textContent = `${examLabel} · ${subjLabel} · ${statusLabelMap[pStatusVal]}`;
     renderPractice();
   }
+
+  let lastRenderedPracticeKey = null;
 
   function renderPractice() {
     // Stats across ALL 300 questions
@@ -1069,6 +1081,10 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
 
     pPrevBtn.disabled = pIdx === 0;
     pNextBtn.disabled = pIdx === pPool.length - 1;
+    if (item.key !== lastRenderedPracticeKey) {
+      pCardBody.scrollTop = 0;
+      lastRenderedPracticeKey = item.key;
+    }
     renderPracticeJumpGrid();
   }
 
@@ -1193,35 +1209,69 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     applyPracticeFilters(true);
   });
   function applyFocusMode() {
-    const active = focusMode && (currentTab === "practice" || currentTab === "exam");
-    const isPrac = active && currentTab === "practice";
-    const isExam = active && currentTab === "exam";
+    const isPrac = focusMode && currentTab === "practice";
+    const isExam = focusMode && currentTab === "exam";
+    const isConcept = focusMode && currentTab === "summary" && cViewMode === "card";
+    const active = isPrac || isExam || isConcept;
+
+    document.documentElement.classList.toggle("h-[100dvh]", active);
+    document.documentElement.classList.toggle("overflow-hidden", active);
+    document.body.classList.toggle("h-[100dvh]", active);
+    document.body.classList.toggle("overflow-hidden", active);
+    document.body.classList.toggle("min-h-screen", !active);
 
     topHeader.classList.toggle("hidden", active);
     pFilterCard.classList.toggle("hidden", isPrac);
     document.getElementById("eFilterCard").classList.toggle("hidden", isExam);
+    if (cProgressCard) cProgressCard.classList.toggle("hidden", isConcept);
+    if (cFilterCard) cFilterCard.classList.toggle("hidden", isConcept);
     mobileBottomNav.classList.toggle("hidden", active);
     mobileBottomNav.classList.toggle("grid", !active);
+
+    viewPractice.classList.toggle("space-y-4", !isPrac);
+    viewExam.classList.toggle("space-y-4", !isExam);
+    viewSummary.classList.toggle("space-y-4", !isConcept);
+    viewSummary.classList.toggle("sm:space-y-5", !isConcept);
+    if (pColWrap) {
+      pColWrap.classList.toggle("space-y-4", !isPrac);
+      pColWrap.classList.toggle("space-y-2", isPrac);
+    }
+    if (eColWrap) {
+      eColWrap.classList.toggle("space-y-4", !isExam);
+      eColWrap.classList.toggle("space-y-2", isExam);
+    }
 
     pFocusBar.classList.toggle("hidden", !isPrac);
     pFocusBar.classList.toggle("flex", isPrac);
     const eFocusBarEl = document.getElementById("eFocusBar");
     eFocusBarEl.classList.toggle("hidden", !isExam);
     eFocusBarEl.classList.toggle("flex", isExam);
+    if (cFocusBar) {
+      cFocusBar.classList.toggle("hidden", !isConcept);
+      cFocusBar.classList.toggle("flex", isConcept);
+      cFocusBar.classList.toggle("mb-2", isConcept);
+    }
 
     const eCardEl = document.getElementById("eCard");
+    const cCardEl = document.getElementById("cCard");
     if (active) {
-      mainContainer.className = "max-w-7xl mx-auto px-2.5 sm:px-6 pt-2 pb-4 sm:py-4";
-      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 space-y-3";
+      mainContainer.className = "max-w-7xl mx-auto px-2.5 sm:px-6 pt-2 pb-2 sm:py-3";
+      pCard.className = "flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 h-[calc(100dvh-84px)] min-h-0 sm:h-[calc(100dvh-96px)]";
       pOptions.className = "space-y-2";
-      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 space-y-3";
+      eCardEl.className = "flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 h-[calc(100dvh-84px)] min-h-0 sm:h-[calc(100dvh-96px)]";
       qOptions.className = "space-y-2";
+      if (cCardEl) {
+        cCardEl.className = "flex flex-col bg-[var(--card)] border rounded-xl p-3 sm:p-5 transition-all h-[calc(100dvh-84px)] min-h-0 sm:h-[calc(100dvh-96px)]";
+      }
     } else {
       mainContainer.className = "max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-6";
-      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4";
+      pCard.className = "flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 h-[calc(100dvh-250px)] min-h-[420px] sm:h-[calc(100dvh-220px)] sm:min-h-[500px]";
       pOptions.className = "space-y-2.5";
-      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4";
+      eCardEl.className = "flex flex-col bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 h-[calc(100dvh-250px)] min-h-[420px] sm:h-[calc(100dvh-220px)] sm:min-h-[500px]";
       qOptions.className = "space-y-2.5";
+      if (cCardEl) {
+        cCardEl.className = "flex flex-col bg-[var(--card)] border rounded-xl p-4 sm:p-6 transition-all h-[calc(100dvh-290px)] min-h-[380px] sm:h-[calc(100dvh-280px)] sm:min-h-[460px]";
+      }
     }
   }
 
@@ -1296,6 +1346,8 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   const nextBtn = document.getElementById("nextBtn");
   const nextUnansweredBtn = document.getElementById("nextUnansweredBtn");
   const omrPanel = document.getElementById("omrPanel");
+  const eCardBody = document.getElementById("eCardBody");
+  const eColWrap = document.getElementById("eColWrap");
   const omrGrid = document.getElementById("omrGrid");
   const mobileOmrToggle = document.getElementById("mobileOmrToggle");
   const closeMobileOmr = document.getElementById("closeMobileOmr");
@@ -1370,6 +1422,8 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     renderExamQuestion();
     renderOMR();
   }
+
+  let lastRenderedExamKey = null;
 
   function renderExamQuestion() {
     const list = getExamList();
@@ -1462,6 +1516,10 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     answeredCount.textContent = retryWrongMode
       ? `오답 재도전 ${currentIndex + 1} / ${activeIndices.length}`
       : `풀이 ${done} / 100`;
+    if (key !== lastRenderedExamKey) {
+      eCardBody.scrollTop = 0;
+      lastRenderedExamKey = key;
+    }
   }
 
   function renderOMR() {
@@ -2487,6 +2545,13 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   let cSearchVal = "";
 
   const cTotalPercentBadge = document.getElementById("cTotalPercentBadge");
+  const cProgressCard = document.getElementById("cProgressCard");
+  const cProgressToggleBtn = document.getElementById("cProgressToggleBtn");
+  const cFilterCard = document.getElementById("cFilterCard");
+  const cFocusEnterBtn = document.getElementById("cFocusEnterBtn");
+  const cFocusBar = document.getElementById("cFocusBar");
+  const cFocusProgress = document.getElementById("cFocusProgress");
+  const cFocusExitBtn = document.getElementById("cFocusExitBtn");
   const cSubjectProgressGrid = document.getElementById("cSubjectProgressGrid");
   const cSubjBtns = document.querySelectorAll(".c-subj-btn");
   const cUnfinishedToggle = document.getElementById("cUnfinishedToggle");
@@ -2494,6 +2559,18 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   const cSearchInput = document.getElementById("cSearchInput");
   const cResetBtn = document.getElementById("cResetBtn");
   const conceptContainer = document.getElementById("conceptContainer");
+  let cProgressExpanded = false;
+  let lastRenderedConceptId = null;
+
+  function formatConceptBodyBullets(text) {
+    const raw = String(text || "").trim();
+    if (!raw) return "";
+    const parts = raw.split(/(?<=(?:다|요|함|음)[.!?]|[.!?])\s+(?=[가-힣A-Za-z0-9(「"'])/);
+    if (parts.length <= 1) {
+      return `<p class="text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(raw)}</p>`;
+    }
+    return `<ul class="space-y-1.5 text-sm text-[var(--foreground)] leading-relaxed">${parts.map(s => `<li class="flex items-start gap-2"><span class="text-[var(--primary)] font-bold shrink-0">•</span><span>${escapeHtml(s.trim())}</span></li>`).join("")}</ul>`;
+  }
 
   function renderConcepts() {
     const total = CONCEPT_BANK.length;
@@ -2535,6 +2612,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         : "c-subj-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer touch-manipulation bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]";
     });
     cUnfinishedToggle.classList.toggle("hidden", cViewMode === "cheat");
+    if (cFocusEnterBtn) cFocusEnterBtn.classList.toggle("hidden", cViewMode !== "card");
     cUnfinishedToggle.style.borderColor = cUnfinishedOnly ? "var(--primary)" : "var(--border)";
     cUnfinishedToggle.style.color = cUnfinishedOnly ? "var(--primary)" : "var(--muted-foreground)";
     cUnfinishedToggle.style.fontWeight = cUnfinishedOnly ? "700" : "500";
@@ -2616,36 +2694,58 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       if (cCardIdx >= filtered.length) cCardIdx = filtered.length - 1;
       const c = filtered[cCardIdx];
       const isDone = !!conceptDone[c.id];
+      const prevBodyEl = document.getElementById("cCardBody");
+      const preservedScroll = (prevBodyEl && lastRenderedConceptId === c.id) ? prevBodyEl.scrollTop : 0;
+      const isConceptFocus = focusMode && currentTab === "summary";
+      if (cFocusProgress) cFocusProgress.textContent = `${cCardIdx + 1} / ${filtered.length} · ${subjShort[c.subj]}`;
+
+      const jumpOptions = filtered.map((item, idx) => {
+        const doneMark = conceptDone[item.id] ? " ✓" : "";
+        return `<option value="${idx}" ${idx === cCardIdx ? "selected" : ""}>${idx + 1}. [${subjShort[item.subj]}] ${escapeHtml(item.title)}${doneMark}</option>`;
+      }).join("");
 
       const cardWrap = document.createElement("div");
-      cardWrap.className = "bg-[var(--card)] border rounded-xl p-4 sm:p-6 space-y-4 transition-all";
+      cardWrap.id = "cCard";
+      cardWrap.className = isConceptFocus
+        ? "flex flex-col bg-[var(--card)] border rounded-xl p-3 sm:p-5 transition-all h-[calc(100dvh-84px)] min-h-0 sm:h-[calc(100dvh-96px)]"
+        : "flex flex-col bg-[var(--card)] border rounded-xl p-4 sm:p-6 transition-all h-[calc(100dvh-290px)] min-h-[380px] sm:h-[calc(100dvh-280px)] sm:min-h-[460px]";
       cardWrap.style.borderColor = isDone ? "var(--success)" : "var(--border)";
       cardWrap.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
-          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span class="px-2 py-0.5 rounded text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${subjShort[c.subj]}</span>
-            <span class="text-xs font-semibold text-[var(--muted-foreground)] truncate">${escapeHtml(c.cat)}</span>
+        <div class="shrink-0 pb-2.5 border-b border-[var(--border)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${subjShort[c.subj]}</span>
+              <span class="text-xs font-semibold text-[var(--muted-foreground)] truncate">${escapeHtml(c.cat)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-mono font-bold tabular-nums px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">${cCardIdx + 1} / ${filtered.length}</span>
+              <button data-cdone type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold border cursor-pointer touch-manipulation" style="${isDone ? "border-color: var(--success); background: var(--success); color: #ffffff;" : "border-color: var(--border); background: var(--background); color: var(--foreground);"}">
+                ${isDone ? "✓ 완료됨" : "☐ 완료 체크"}
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-mono font-bold tabular-nums px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">${cCardIdx + 1} / ${filtered.length}</span>
-            <button data-cdone type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold border cursor-pointer touch-manipulation" style="${isDone ? "border-color: var(--success); background: var(--success); color: #ffffff;" : "border-color: var(--border); background: var(--background); color: var(--foreground);"}">
-              ${isDone ? "✓ 완료됨" : "☐ 완료 체크"}
-            </button>
-          </div>
+          <select data-cjump aria-label="주제 바로가기" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] cursor-pointer">
+            ${jumpOptions}
+          </select>
         </div>
-        <div class="space-y-3">
+        <div id="cCardBody" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 py-3 pr-1">
           <h3 class="text-base sm:text-lg font-bold leading-snug">${escapeHtml(c.title)}</h3>
-          <p class="text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(c.body)}</p>
-          <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 text-xs sm:text-sm leading-relaxed">
-            <span class="font-bold text-[var(--primary)]">출제 포인트: </span>${escapeHtml(c.tip)}
+          ${formatConceptBodyBullets(c.body)}
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] border-l-4 border-l-[var(--primary)] p-3 text-xs sm:text-sm leading-relaxed">
+            <div class="font-bold text-[var(--primary)] mb-1">💡 시험 출제 포인트</div>
+            <div>${escapeHtml(c.tip)}</div>
           </div>
         </div>
-        <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
+        <div class="shrink-0 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
           <button data-cprev type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation disabled:opacity-40" ${cCardIdx === 0 ? "disabled" : ""}>← 이전</button>
           <button data-cdone-next type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--success)] text-[var(--success)] bg-[var(--background)] cursor-pointer touch-manipulation">✓ 완료하고 다음</button>
           <button data-cnext type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation disabled:opacity-40" ${cCardIdx >= filtered.length - 1 ? "disabled" : ""}>다음 →</button>
         </div>`;
 
+      cardWrap.querySelector("[data-cjump]").addEventListener("change", e => {
+        cCardIdx = Number(e.target.value) || 0;
+        renderConcepts();
+      });
       cardWrap.querySelector("[data-cdone]").addEventListener("click", () => {
         if (conceptDone[c.id]) delete conceptDone[c.id];
         else conceptDone[c.id] = true;
@@ -2666,6 +2766,9 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       });
 
       conceptContainer.appendChild(cardWrap);
+      const newBodyEl = document.getElementById("cCardBody");
+      if (newBodyEl) newBodyEl.scrollTop = preservedScroll;
+      lastRenderedConceptId = c.id;
       return;
     }
 
@@ -2712,9 +2815,10 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
             <div class="flex items-start justify-between gap-2">
               <h4 class="text-sm font-bold leading-snug">${escapeHtml(c.title)}</h4>
             </div>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(c.body)}</p>
-            <div class="rounded-md bg-[var(--card)] border border-[var(--border)] p-2.5 text-xs leading-relaxed">
-              <span class="font-bold text-[var(--primary)]">출제 포인트: </span>${escapeHtml(c.tip)}
+            ${formatConceptBodyBullets(c.body)}
+            <div class="rounded-md bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--primary)] p-2.5 text-xs leading-relaxed">
+              <div class="font-bold text-[var(--primary)] mb-0.5">💡 시험 출제 포인트</div>
+              <div>${escapeHtml(c.tip)}</div>
             </div>
           </div>
           <button type="button" class="w-full py-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer touch-manipulation flex items-center justify-center gap-1.5" style="${isDone ? "border-color: var(--success); background: var(--success); color: #ffffff;" : "border-color: var(--border); background: var(--card); color: var(--foreground);"}">
@@ -2733,6 +2837,32 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     });
   }
 
+  if (cProgressToggleBtn) {
+    cProgressToggleBtn.addEventListener("click", () => {
+      cProgressExpanded = !cProgressExpanded;
+      cSubjectProgressGrid.classList.toggle("hidden", !cProgressExpanded);
+      cSubjectProgressGrid.classList.toggle("grid", cProgressExpanded);
+      cProgressToggleBtn.textContent = cProgressExpanded ? "과목별 진도 ▴" : "과목별 진도 ▾";
+    });
+  }
+  if (cFocusEnterBtn) {
+    cFocusEnterBtn.addEventListener("click", () => {
+      cViewMode = "card";
+      saveJson(LS_CONCEPT_VIEW_KEY, "card");
+      focusMode = true;
+      saveJson(LS_FOCUS_KEY, true);
+      renderConcepts();
+      applyFocusMode();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  if (cFocusExitBtn) {
+    cFocusExitBtn.addEventListener("click", () => {
+      focusMode = false;
+      saveJson(LS_FOCUS_KEY, false);
+      applyFocusMode();
+    });
+  }
   cSubjBtns.forEach(btn => {
     btn.addEventListener("click", () => { cSubjVal = btn.dataset.csubj; cCardIdx = 0; renderConcepts(); });
   });
@@ -2742,6 +2872,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       cViewMode = btn.dataset.cview;
       saveJson(LS_CONCEPT_VIEW_KEY, cViewMode);
       renderConcepts();
+      applyFocusMode();
     });
   });
   cSearchInput.addEventListener("input", () => { cSearchVal = cSearchInput.value; cCardIdx = 0; renderConcepts(); });
