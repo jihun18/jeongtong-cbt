@@ -50,7 +50,7 @@
     body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen overflow-x-hidden">
   <!-- Top Header -->
   <header id="topHeader" class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-2">
@@ -212,15 +212,15 @@
             </div>
 
             <!-- Prev / Re-try / Next Footer -->
-            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-              <button id="pPrevBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40">
+            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-1.5 sm:gap-2">
+              <button id="pPrevBtn" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0">
                 ← 이전 문제
               </button>
-              <div class="flex items-center gap-2">
-                <button id="pRetryOneBtn" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="pRetryOneBtn" type="button" class="hidden px-2.5 sm:px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer whitespace-nowrap shrink-0">
                   이 문제 다시 풀기
                 </button>
-                <button id="pNextBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer disabled:opacity-40">
+                <button id="pNextBtn" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0">
                   다음 문제 →
                 </button>
               </div>
@@ -245,11 +245,11 @@
     <!-- ==================== VIEW 1: MOCK EXAM MODE ==================== -->
     <section id="viewExam" class="hidden space-y-4">
       <!-- Exam Selector & Sub-tabs -->
-      <div id="eFilterCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="text-xs font-semibold text-[var(--muted-foreground)] flex items-center gap-1.5">
-            <span>모의고사 회차</span>
-            <select id="examSessionSelect" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold text-[var(--foreground)] cursor-pointer">
+      <div id="eFilterCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 min-w-0 max-w-full overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 min-w-0 w-full sm:w-auto">
+          <label class="text-xs font-semibold text-[var(--muted-foreground)] flex items-center gap-1.5 min-w-0 w-full sm:w-auto">
+            <span class="shrink-0">모의고사 회차</span>
+            <select id="examSessionSelect" class="min-w-0 flex-1 sm:flex-initial max-w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold text-[var(--foreground)] cursor-pointer">
               <optgroup label="2024~2026년 기출복원 모의고사 (최신 추천)">
                 <option value="2026-s02">2026년 2회 기출복원 모의고사</option>
                 <option value="2026-s01">2026년 1회 기출복원 모의고사</option>
@@ -272,12 +272,12 @@
               </optgroup>
             </select>
           </label>
-          <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
-            <button data-subj="1" class="subj-btn px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">1과목(1~20)</button>
-            <button data-subj="2" class="subj-btn px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">2과목(21~40)</button>
-            <button data-subj="3" class="subj-btn px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">3과목(41~60)</button>
-            <button data-subj="4" class="subj-btn px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">4과목(61~80)</button>
-            <button data-subj="5" class="subj-btn px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">5과목(81~100)</button>
+          <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap w-full sm:w-auto max-w-full min-w-0 pb-0.5">
+            <button data-subj="1" class="subj-btn shrink-0 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">1과목(1~20)</button>
+            <button data-subj="2" class="subj-btn shrink-0 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">2과목(21~40)</button>
+            <button data-subj="3" class="subj-btn shrink-0 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">3과목(41~60)</button>
+            <button data-subj="4" class="subj-btn shrink-0 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">4과목(61~80)</button>
+            <button data-subj="5" class="subj-btn shrink-0 px-2 py-1.5 rounded-lg text-xs font-medium cursor-pointer">5과목(81~100)</button>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-[var(--muted-foreground)] tabular-nums">
@@ -319,15 +319,15 @@
               <div id="gradedExplainBox" class="hidden rounded-lg border p-3.5 text-sm space-y-1.5"></div>
             </div>
 
-            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
-              <button id="prevBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40">
+            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-1.5 sm:gap-2">
+              <button id="prevBtn" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0">
                 ← 이전 문제
               </button>
-              <div class="flex items-center gap-2">
-                <button id="nextUnansweredBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="nextUnansweredBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer whitespace-nowrap shrink-0">
                   안 푼 문제로
                 </button>
-                <button id="nextBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer disabled:opacity-40">
+                <button id="nextBtn" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0">
                   다음 문제 →
                 </button>
               </div>
@@ -472,7 +472,7 @@
   </main>
 
   <!-- Mobile Fixed Bottom Navigation Bar -->
-  <nav id="mobileBottomNav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border)] bg-[var(--card)] grid grid-cols-4 h-14" aria-label="모바일 하단 메뉴">
+  <nav id="mobileBottomNav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 w-full max-w-[100vw] border-t border-[var(--border)] bg-[var(--card)] grid grid-cols-4 h-14" aria-label="모바일 하단 메뉴">
     <button data-mtab="practice" type="button" class="m-nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer touch-manipulation">
       <span class="text-sm leading-none">📝</span>
       <span>연습</span>
@@ -1439,8 +1439,8 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     subjBtns.forEach(btn => {
       const active = Number(btn.dataset.subj) === item.subj;
       btn.className = active
-        ? "subj-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]"
-        : "subj-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]";
+        ? "subj-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "subj-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]";
     });
 
     const isBm = !!bookmarks[key];
