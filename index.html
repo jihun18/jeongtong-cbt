@@ -61,6 +61,7 @@
 
       <!-- Main Mode Navigation Tabs (Desktop/Tablet) -->
       <nav class="hidden sm:flex sm:justify-self-center items-center gap-1 overflow-x-auto whitespace-nowrap" aria-label="화면 전환">
+        <button id="tabHome" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium cursor-pointer transition-colors">홈</button>
         <button id="tabPractice" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium cursor-pointer transition-colors">연습 모드</button>
         <button id="tabExam" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium cursor-pointer transition-colors">모의고사 모드</button>
         <button id="tabResult" class="nav-tab px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium cursor-pointer transition-colors">성적·오답노트</button>
@@ -94,8 +95,80 @@
   </header>
 
   <main id="mainContainer" class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-6">
+    <!-- ==================== VIEW -1: HOME DASHBOARD ==================== -->
+    <section id="viewHome" class="max-w-4xl mx-auto space-y-3 sm:space-y-4">
+      <!-- Top: D-Day Study Plan Card -->
+      <div id="homePlanCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-5 space-y-2.5"></div>
+
+      <!-- Middle: 3-Column Learning Snapshot -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3.5 space-y-0.5">
+          <div class="text-[11px] sm:text-xs font-medium text-[var(--muted-foreground)] truncate">풀이 · 정답률</div>
+          <div id="homeStatSolved" class="text-sm sm:text-lg font-extrabold tabular-nums truncate">0 / 1,600</div>
+          <div id="homeStatAcc" class="text-[11px] font-semibold text-[var(--primary)] tabular-nums truncate">정답률 -</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3.5 space-y-0.5">
+          <div class="text-[11px] sm:text-xs font-medium text-[var(--muted-foreground)] truncate">오답 · ★체크</div>
+          <div id="homeStatWrong" class="text-sm sm:text-lg font-extrabold tabular-nums truncate">오답 0</div>
+          <div id="homeStatBm" class="text-[11px] font-semibold text-[var(--warning)] tabular-nums truncate">★ 체크 0</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3.5 space-y-0.5">
+          <div class="text-[11px] sm:text-xs font-medium text-[var(--muted-foreground)] truncate">플랜 · 개념</div>
+          <div id="homeStatPlan" class="text-sm sm:text-lg font-extrabold tabular-nums truncate">미설정</div>
+          <div id="homeStatConcept" class="text-[11px] font-semibold text-[var(--primary)] tabular-nums truncate">개념 0 / 45</div>
+        </div>
+      </div>
+
+      <!-- Bottom: 2x2 Equal-Height Quick Start Cards -->
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch">
+        <button id="homeQuickPractice" type="button" class="h-full flex flex-col justify-between text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3 sm:p-4 gap-2 transition-colors cursor-pointer touch-manipulation">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-base sm:text-lg leading-none">📝</span>
+            <span class="text-[11px] font-semibold text-[var(--primary)]">바로 시작 →</span>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-bold">기출 연습하기</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">16세트 1,600문항 · 즉시 해설</div>
+          </div>
+        </button>
+
+        <button id="homeQuickExam" type="button" class="h-full flex flex-col justify-between text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3 sm:p-4 gap-2 transition-colors cursor-pointer touch-manipulation">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-base sm:text-lg leading-none">⏱️</span>
+            <span class="text-[11px] font-semibold text-[var(--primary)]">바로 시작 →</span>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-bold">실전 모의고사</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">5과목 100문항 · 150분 OMR</div>
+          </div>
+        </button>
+
+        <button id="homeQuickSummary" type="button" class="h-full flex flex-col justify-between text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3 sm:p-4 gap-2 transition-colors cursor-pointer touch-manipulation">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-base sm:text-lg leading-none">📚</span>
+            <span class="text-[11px] font-semibold text-[var(--primary)]">바로 시작 →</span>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-bold">개념 정리</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">핵심 45장 · 시험장 치트시트</div>
+          </div>
+        </button>
+
+        <button id="homeQuickWeak" type="button" class="h-full flex flex-col justify-between text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-3 sm:p-4 gap-2 transition-colors cursor-pointer touch-manipulation">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-base sm:text-lg leading-none">🎯</span>
+            <span class="text-[11px] font-semibold text-[var(--primary)]">바로 시작 →</span>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-bold">오답 · 약점 노트</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">틀린 문제 · ★ 체크 집중 복습</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 0: PRACTICE MODE ==================== -->
-    <section id="viewPractice" class="space-y-4">
+    <section id="viewPractice" class="hidden space-y-4">
       <!-- Filter Bar -->
       <div id="pFilterCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
         <!-- Mobile compact filter header -->
@@ -472,7 +545,11 @@
   </main>
 
   <!-- Mobile Fixed Bottom Navigation Bar -->
-  <nav id="mobileBottomNav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 w-full max-w-[100vw] border-t border-[var(--border)] bg-[var(--card)] grid grid-cols-4 h-14" aria-label="모바일 하단 메뉴">
+  <nav id="mobileBottomNav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 w-full max-w-[100vw] border-t border-[var(--border)] bg-[var(--card)] grid grid-cols-5 h-14" aria-label="모바일 하단 메뉴">
+    <button data-mtab="home" type="button" class="m-nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer touch-manipulation">
+      <span class="text-sm leading-none">🏠</span>
+      <span>홈</span>
+    </button>
     <button data-mtab="practice" type="button" class="m-nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer touch-manipulation">
       <span class="text-sm leading-none">📝</span>
       <span>연습</span>
@@ -844,13 +921,15 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   }
 
   // ==================== TOP TABS ====================
-  let currentTab = "practice"; // default to practice mode!
+  let currentTab = "home";
+  const tabHome = document.getElementById("tabHome");
   const tabPractice = document.getElementById("tabPractice");
   const tabExam = document.getElementById("tabExam");
   const tabResult = document.getElementById("tabResult");
   const tabSummary = document.getElementById("tabSummary");
   const mobileNavTabs = document.querySelectorAll(".m-nav-tab");
 
+  const viewHome = document.getElementById("viewHome");
   const viewPractice = document.getElementById("viewPractice");
   const viewExam = document.getElementById("viewExam");
   const viewResult = document.getElementById("viewResult");
@@ -860,6 +939,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
 
   function switchTab(tab) {
     currentTab = tab;
+    viewHome.classList.toggle("hidden", tab !== "home");
     viewPractice.classList.toggle("hidden", tab !== "practice");
     viewExam.classList.toggle("hidden", tab !== "exam");
     viewResult.classList.toggle("hidden", tab !== "result");
@@ -871,7 +951,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     examHeaderControls.classList.toggle("hidden", tab !== "exam");
     examHeaderControls.classList.toggle("flex", tab === "exam");
 
-    const map = { practice: tabPractice, exam: tabExam, result: tabResult, summary: tabSummary };
+    const map = { home: tabHome, practice: tabPractice, exam: tabExam, result: tabResult, summary: tabSummary };
     Object.entries(map).forEach(([k, el]) => {
       el.className = k === tab
         ? "nav-tab px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]"
@@ -884,7 +964,9 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       el.style.fontWeight = active ? "700" : "500";
     });
 
-    if (tab === "practice") {
+    if (tab === "home" && typeof renderHome === "function") {
+      renderHome();
+    } else if (tab === "practice") {
       applyPracticeFilters(false);
     } else if (tab === "exam") {
       renderExamQuestion();
@@ -1782,6 +1864,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   }
 
   // Exam event bindings
+  tabHome.addEventListener("click", () => switchTab("home"));
   tabPractice.addEventListener("click", () => switchTab("practice"));
   tabExam.addEventListener("click", () => switchTab("exam"));
   tabResult.addEventListener("click", () => switchTab("result"));
@@ -2975,7 +3058,8 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
 
       updateGlobalBookmarkCount();
       updatePlanButtonBadge();
-      if (currentTab === "practice") applyPracticeFilters(false);
+      if (currentTab === "home") renderHome();
+      else if (currentTab === "practice") applyPracticeFilters(false);
       else if (currentTab === "exam") { renderExamQuestion(); renderOMR(); }
       else if (currentTab === "result") renderResultView();
       else if (currentTab === "summary") renderConcepts();
@@ -3262,6 +3346,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     planState.customDates = nextCustom;
     saveJson(LS_PLAN_KEY, planState);
     renderPlanModal();
+    renderHome();
   }
 
   function renderPlanModal() {
@@ -3368,6 +3453,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         else planState.done[d.id] = true;
         saveJson(LS_PLAN_KEY, planState);
         renderPlanModal();
+        renderHome();
       });
       row.querySelector("[data-pgo]").addEventListener("click", () => navigateFromPlan(d.action));
       planList.appendChild(row);
@@ -3390,6 +3476,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     saveJson(LS_PLAN_KEY, planState);
     updatePlanButtonBadge();
     renderPlanModal();
+    renderHome();
   });
 
   resetPlanBtn.addEventListener("click", () => {
@@ -3398,6 +3485,145 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     saveJson(LS_PLAN_KEY, planState);
     updatePlanButtonBadge();
     renderPlanModal();
+    renderHome();
+  });
+
+  // ==================== HOME DASHBOARD ====================
+  const homePlanCard = document.getElementById("homePlanCard");
+  const homeStatSolved = document.getElementById("homeStatSolved");
+  const homeStatAcc = document.getElementById("homeStatAcc");
+  const homeStatWrong = document.getElementById("homeStatWrong");
+  const homeStatBm = document.getElementById("homeStatBm");
+  const homeStatPlan = document.getElementById("homeStatPlan");
+  const homeStatConcept = document.getElementById("homeStatConcept");
+
+  function renderHome() {
+    let okCount = 0;
+    let badCount = 0;
+    ALL_QUESTIONS.forEach(q => {
+      const c = practiceAns[q.key];
+      if (c !== undefined && c !== null) {
+        if (c === q.ans) okCount++;
+        else badCount++;
+      }
+    });
+    const solvedTotal = okCount + badCount;
+    const acc = solvedTotal ? Math.round((okCount / solvedTotal) * 100) : null;
+    const bmCount = Object.values(bookmarks).filter(Boolean).length;
+    const cDoneCount = CONCEPT_BANK.filter(c => !!conceptDone[c.id]).length;
+
+    homeStatSolved.textContent = `${solvedTotal.toLocaleString()} / ${ALL_QUESTIONS.length.toLocaleString()}`;
+    homeStatAcc.textContent = acc !== null ? `정답률 ${acc}%` : "정답률 -";
+    homeStatWrong.textContent = `오답 ${badCount.toLocaleString()}`;
+    homeStatBm.textContent = `★ 체크 ${bmCount.toLocaleString()}`;
+    homeStatConcept.textContent = `개념 ${cDoneCount} / ${CONCEPT_BANK.length}`;
+
+    const cur = buildCurriculum(planState);
+    if (cur.status !== "ok") {
+      homeStatPlan.textContent = cur.status === "past" ? `D+${Math.abs(cur.diff)}` : "미설정";
+      const isPast = cur.status === "past";
+      homePlanCard.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]">D-Day 학습 플랜</span>
+              ${isPast ? `<span class="text-[11px] font-bold" style="color: var(--warning);">시험일이 지났습니다</span>` : ""}
+            </div>
+            <h2 class="text-sm sm:text-base font-bold mt-1">시험 날짜를 정하고 맞춤 커리큘럼을 시작하세요</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">남은 기간(최대 50일 분산)에 맞춰 매일 할 일을 자동으로 배정합니다.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <input id="homeExamDateInput" type="date" value="${escapeHtml(planState.date || "")}" class="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm text-[var(--foreground)]" />
+          <button id="homeSavePlanBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer touch-manipulation shrink-0">플랜 생성</button>
+          <button id="homeOpenPlanBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer touch-manipulation shrink-0">플랜 보기</button>
+        </div>`;
+      homePlanCard.querySelector("#homeSavePlanBtn").addEventListener("click", () => {
+        const val = homePlanCard.querySelector("#homeExamDateInput").value;
+        if (!val) { alert("시험 날짜를 먼저 선택해 주세요."); return; }
+        planState = { date: val, startDate: toLocalYMD(new Date()), done: {}, customDates: {} };
+        saveJson(LS_PLAN_KEY, planState);
+        updatePlanButtonBadge();
+        renderHome();
+      });
+      homePlanCard.querySelector("#homeOpenPlanBtn").addEventListener("click", () => openPlanBtn.click());
+      return;
+    }
+
+    const doneDays = cur.days.filter(d => !!planState.done[d.id]).length;
+    const planPct = cur.days.length ? Math.round((doneDays / cur.days.length) * 100) : 0;
+    const overdueCount = cur.days.filter(d => d.isOverdue).length;
+    const dLabel = cur.diff === 0 ? "D-Day!" : `D-${cur.diff}`;
+    homeStatPlan.textContent = `${planPct}% (${doneDays}/${cur.days.length})`;
+
+    const nextDay =
+      cur.days.find(d => d.isToday && !planState.done[d.id]) ||
+      cur.days.find(d => !planState.done[d.id]) ||
+      cur.days[cur.days.length - 1];
+    const allDone = doneDays === cur.days.length;
+
+    const overdueHtml = overdueCount > 0
+      ? `<div class="rounded-lg border px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs" style="border-color: var(--warning); background-color: color-mix(in srgb, var(--warning) 9%, var(--background));">
+           <span class="font-semibold" style="color: var(--warning);">지난 일정 중 <strong>${overdueCount}일</strong>이 미완료(밀림) 상태입니다.</span>
+           <button id="homeRescheduleBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-white cursor-pointer touch-manipulation shrink-0" style="background-color: var(--warning);">오늘부터 다시 맞추기</button>
+         </div>`
+      : "";
+
+    homePlanCard.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">${dLabel}</span>
+          <span class="text-xs sm:text-sm font-bold truncate">${allDone ? "플랜 전체 완료! 실전 복습으로 마무리하세요" : escapeHtml(nextDay.title)}</span>
+        </div>
+        <button id="homeOpenPlanBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer touch-manipulation shrink-0">전체 플랜</button>
+      </div>
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)] tabular-nums">
+          <span class="truncate">${nextDay.isToday ? "오늘 목표" : (allDone ? "달성 완료" : "다음 할 일")} · Day ${nextDay.dayNum} (${nextDay.dateLabel})</span>
+          <span class="font-semibold text-[var(--primary)] shrink-0">${doneDays} / ${cur.days.length}일 (${planPct}%)</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+          <div class="h-full rounded-full transition-all" style="width:${planPct}%; background-color: var(--primary);"></div>
+        </div>
+      </div>
+      ${overdueHtml}
+      <div class="flex items-center justify-between gap-2 pt-0.5">
+        <p class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(nextDay.desc)}</p>
+        <button id="homeContinuePlanBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer touch-manipulation shrink-0 whitespace-nowrap">바로 학습 →</button>
+      </div>`;
+
+    homePlanCard.querySelector("#homeOpenPlanBtn").addEventListener("click", () => openPlanBtn.click());
+    homePlanCard.querySelector("#homeContinuePlanBtn").addEventListener("click", () => navigateFromPlan(nextDay.action));
+    const reschBtn = homePlanCard.querySelector("#homeRescheduleBtn");
+    if (reschBtn) reschBtn.addEventListener("click", () => rescheduleOverdueFromToday(cur));
+  }
+
+  document.getElementById("homeQuickPractice").addEventListener("click", () => switchTab("practice"));
+  document.getElementById("homeQuickExam").addEventListener("click", () => switchTab("exam"));
+  document.getElementById("homeQuickSummary").addEventListener("click", () => switchTab("summary"));
+  document.getElementById("homeQuickWeak").addEventListener("click", () => {
+    if (isGraded) {
+      switchTab("result");
+      return;
+    }
+    const hasWrong = ALL_QUESTIONS.some(q => {
+      const c = practiceAns[q.key];
+      return c !== undefined && c !== null && c !== q.ans;
+    });
+    const hasBm = Object.values(bookmarks).some(Boolean);
+    if (hasWrong) {
+      pExamVal = "all"; pSubjVal = "all"; pStatusVal = "wrong";
+      pExamFilter.value = "all"; pSubjFilter.value = "all";
+      switchTab("practice");
+      applyPracticeFilters(true);
+    } else if (hasBm) {
+      pExamVal = "all"; pSubjVal = "all"; pStatusVal = "bookmarked";
+      pExamFilter.value = "all"; pSubjFilter.value = "all";
+      switchTab("practice");
+      applyPracticeFilters(true);
+    } else {
+      switchTab("result");
+    }
   });
 
   // Init
@@ -3405,7 +3631,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   updatePlanButtonBadge();
   renderTimer();
   startTimer();
-  switchTab("practice");
+  switchTab("home");
 })();
 </script>
 <script>
