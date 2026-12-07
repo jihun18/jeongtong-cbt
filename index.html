@@ -3100,12 +3100,19 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         );
         let item = { ...standardPool[poolIdx] };
         if (d > 0 && Math.floor(((d - 1) * standardPool.length) / totalDays) === poolIdx) {
-          if (item.action.tab === "summary") {
+          if (item.action.tab === "summary" && item.action.cSubj !== "all") {
             item = {
               phase: item.phase,
               title: `${item.action.cSubj}과목 기출 집중 연습 (약점 보완)`,
               desc: `방금 본 ${item.action.cSubj}과목 개념을 기출문제로 바로 적용해 보기`,
               action: { tab: "practice", exam: "all", subj: item.action.cSubj, status: "unsolved" }
+            };
+          } else if (item.action.tab === "summary") {
+            item = {
+              phase: "3단계 · 복습",
+              title: "★ 체크한 문제 최종 집중 복습",
+              desc: "체크해 둔 헷갈리는 문항만 모아 풀며 마지막 약점 정리하기",
+              action: { tab: "practice", exam: "all", subj: "all", status: "bookmarked" }
             };
           } else if (item.action.exam === "2019-01") {
             item = { ...item, title: "2019년 2·3회 실제 기출 풀이", action: { tab: "practice", exam: "2019-02", subj: "all", status: "all" } };
@@ -3138,6 +3145,8 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         });
       }
     }
+
+    return { status: "ok", diff, totalDays, days };
   }
 
   function navigateFromPlan(action) {
