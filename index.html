@@ -3419,18 +3419,25 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       cHasAutoPositioned = true;
       switchTab("summary");
     } else if (action.tab === "practice") {
+      const savedPrac = loadJson(LS_PRAC_POS_KEY, null);
       pExamVal = action.exam || "all";
       pExamFilter.value = pExamVal;
       pSubjVal = action.subj || "all";
       pSubjFilter.value = pSubjVal;
       pStatusVal = action.status || "all";
+      applyPracticeFilters(false);
+      const found = (savedPrac && savedPrac.key) ? pPool.findIndex(q => q.key === savedPrac.key) : -1;
+      pIdx = found >= 0 ? found : 0;
+      renderPractice();
       switchTab("practice");
-      applyPracticeFilters(true);
     } else if (action.tab === "exam") {
       if (action.exam && EXAM_BANK[action.exam]) {
-        examSessionSelect.value = action.exam;
-        currentExamSession = action.exam;
-        resetCurrentMockExam();
+        const alreadyInProgress = currentExamSession === action.exam && !isGraded && !retryWrongMode && (examAnswers.some(a => a !== null) || currentIndex > 0 || remainingSec < 9000);
+        if (!alreadyInProgress) {
+          examSessionSelect.value = action.exam;
+          currentExamSession = action.exam;
+          resetCurrentMockExam();
+        }
       }
       switchTab("exam");
     }
