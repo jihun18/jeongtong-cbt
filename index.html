@@ -2948,7 +2948,12 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         practiceAns = { ...inPr };
         conceptDone = { ...inCo };
         if (parsed.pl && typeof parsed.pl === "object") {
-          planState = { date: parsed.pl.date || "", done: parsed.pl.done || {} };
+          planState = {
+            date: parsed.pl.date || "",
+            startDate: parsed.pl.startDate || (parsed.pl.date ? toLocalYMD(new Date()) : ""),
+            done: parsed.pl.done || {},
+            customDates: parsed.pl.customDates || {}
+          };
         }
       } else {
         bookmarks = { ...bookmarks, ...inBm };
@@ -2957,7 +2962,9 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         if (parsed.pl && typeof parsed.pl === "object") {
           planState = {
             date: parsed.pl.date || planState.date || "",
-            done: { ...(planState.done || {}), ...(parsed.pl.done || {}) }
+            startDate: parsed.pl.startDate || planState.startDate || (parsed.pl.date ? toLocalYMD(new Date()) : ""),
+            done: { ...(planState.done || {}), ...(parsed.pl.done || {}) },
+            customDates: { ...(planState.customDates || {}), ...(parsed.pl.customDates || {}) }
           };
         }
       }
@@ -2991,9 +2998,10 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
 
   // ==================== D-DAY CURRICULUM PLAN ====================
   const LS_PLAN_KEY = "ic_cbt_plan_v1";
-  let planState = loadJson(LS_PLAN_KEY, { date: "", done: {} });
-  if (!planState || typeof planState !== "object") planState = { date: "", done: {} };
+  let planState = loadJson(LS_PLAN_KEY, { date: "", startDate: "", done: {}, customDates: {} });
+  if (!planState || typeof planState !== "object") planState = { date: "", startDate: "", done: {}, customDates: {} };
   if (!planState.done) planState.done = {};
+  if (!planState.customDates) planState.customDates = {};
 
   const openPlanBtn = document.getElementById("openPlanBtn");
   const planModal = document.getElementById("planModal");
@@ -3014,18 +3022,41 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   }
 
-  function getDiffDaysFromToday(ymd) {
-    const target = parseLocalYMD(ymd);
-    if (!target) return null;
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.round((target - today) / 86400000);
+  function toLocalYMD(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
   }
 
-  function formatMonthDay(baseDate, offsetDays) {
-    const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + offsetDays);
+  function addDaysYMD(ymd, offsetDays) {
+    const base = parseLocalYMD(ymd);
+    if (!base) return ymd;
+    return toLocalYMD(new Date(base.getFullYear(), base.getMonth(), base.getDate() + offsetDays));
+  }
+
+  function diffDaysBetweenYMD(fromYmd, toYmd) {
+    const a = parseLocalYMD(fromYmd);
+    const b = parseLocalYMD(toYmd);
+    if (!a || !b) return null;
+    return Math.round((b - a) / 86400000);
+  }
+
+  function getDiffDaysFromToday(ymd, todayOverrideYmd = null) {
+    const todayYmd = todayOverrideYmd || toLocalYMD(new Date());
+    return diffDaysBetweenYMD(todayYmd, ymd);
+  }
+
+  function formatMonthDayFromYMD(ymd) {
+    const d = parseLocalYMD(ymd);
+    if (!d) return ymd || "";
     const w = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
     return `${d.getMonth() + 1}/${d.getDate()}(${w})`;
+  }
+
+  if (planState.date && !planState.startDate) {
+    planState.startDate = toLocalYMD(new Date());
+    saveJson(LS_PLAN_KEY, planState);
   }
 
   function updatePlanButtonBadge() {
@@ -3041,13 +3072,21 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     }
   }
 
-  function buildCurriculum(ymd) {
-    const diff = getDiffDaysFromToday(ymd);
+  function buildCurriculum(planInput, todayOverrideYmd = null) {
+    const plan = (typeof planInput === "string")
+      ? { date: planInput, startDate: "", done: {}, customDates: {} }
+      : (planInput || { date: "", startDate: "", done: {}, customDates: {} });
+    const todayYmd = todayOverrideYmd || toLocalYMD(new Date());
+    const diff = getDiffDaysFromToday(plan.date, todayYmd);
     if (diff === null) return { status: "empty", days: [] };
     if (diff < 0) return { status: "past", diff, days: [] };
 
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const baseStart = parseLocalYMD(plan.startDate) ? plan.startDate : todayYmd;
+    const spanDays = Math.max(diffDaysBetweenYMD(baseStart, plan.date) || 0, 1);
+    const totalDays = Math.min(spanDays, 50);
+    const restDays = Math.max(0, spanDays - totalDays);
+    const doneMap = plan.done || {};
+    const customMap = plan.customDates || {};
 
     const cramPool = [
       { phase: "벼락치기 1", title: "전 과목 핵심 개념 + 치트시트 총정리", desc: "개념학습 '미완료' 카드와 시험장 치트시트(공식·설비기준) 집중 암기", action: { tab: "summary", cSubj: "all" } },
@@ -3083,8 +3122,13 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       { phase: "4단계 · 마무리", title: "시험 직전 ★ 체크 + 치트시트 최종 점검", desc: "핵심 공식·포트번호·공사업법 수치 최종 암기", action: { tab: "summary", cSubj: "all" } }
     ];
 
-    const totalDays = Math.min(Math.max(diff, 1), 50);
     const days = [];
+
+    const makeOffset = (d, count, span) => {
+      if (count <= 1) return 0;
+      if (span > count) return Math.round((d * (span - 1)) / (count - 1));
+      return d;
+    };
 
     if (totalDays <= 3) {
       for (let d = 0; d < totalDays; d++) {
@@ -3093,11 +3137,17 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         const title = totalDays === 1
           ? "시험 직전 1일 총정리 (치트시트 + 2026 2회 + 오답)"
           : (totalDays === 2 && d === 1 ? "2026 1·2회 모의고사 + 오답 총복습" : item.title);
+        const id = `d-${d + 1}`;
+        const defaultYmd = addDaysYMD(baseStart, makeOffset(d, totalDays, spanDays));
+        const ymd = customMap[id] || defaultYmd;
+        const isDone = !!doneMap[id];
         days.push({
-          id: `d-${d + 1}`,
+          id,
           dayNum: d + 1,
-          dateLabel: formatMonthDay(today, d),
-          isToday: d === 0,
+          ymd,
+          dateLabel: formatMonthDayFromYMD(ymd),
+          isToday: ymd === todayYmd,
+          isOverdue: ymd < todayYmd && !isDone,
           ...item,
           title
         });
@@ -3151,17 +3201,23 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
             };
           }
         }
+        const id = `d-${d + 1}`;
+        const defaultYmd = addDaysYMD(baseStart, makeOffset(d, totalDays, spanDays));
+        const ymd = customMap[id] || defaultYmd;
+        const isDone = !!doneMap[id];
         days.push({
-          id: `d-${d + 1}`,
+          id,
           dayNum: d + 1,
-          dateLabel: formatMonthDay(today, d),
-          isToday: d === 0,
+          ymd,
+          dateLabel: formatMonthDayFromYMD(ymd),
+          isToday: ymd === todayYmd,
+          isOverdue: ymd < todayYmd && !isDone,
           ...item
         });
       }
     }
 
-    return { status: "ok", diff, totalDays, days };
+    return { status: "ok", diff, spanDays, totalDays, restDays, days };
   }
 
   function navigateFromPlan(action) {
@@ -3189,9 +3245,28 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     }
   }
 
+  function rescheduleOverdueFromToday(cur) {
+    const todayYmd = toLocalYMD(new Date());
+    const undone = cur.days.filter(d => !planState.done[d.id]);
+    const spanFromToday = Math.max(cur.diff, 1);
+    const nextCustom = { ...(planState.customDates || {}) };
+    undone.forEach((d, idx) => {
+      let offset = 0;
+      if (undone.length > 1) {
+        offset = spanFromToday > undone.length
+          ? Math.round((idx * (spanFromToday - 1)) / (undone.length - 1))
+          : Math.floor((idx * spanFromToday) / undone.length);
+      }
+      nextCustom[d.id] = addDaysYMD(todayYmd, offset);
+    });
+    planState.customDates = nextCustom;
+    saveJson(LS_PLAN_KEY, planState);
+    renderPlanModal();
+  }
+
   function renderPlanModal() {
     examDateInput.value = planState.date || "";
-    const cur = buildCurriculum(planState.date);
+    const cur = buildCurriculum(planState);
     planList.innerHTML = "";
 
     if (cur.status === "empty") {
@@ -3224,27 +3299,54 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     planProgressWrap.classList.remove("hidden");
 
     const doneCount = cur.days.filter(d => !!planState.done[d.id]).length;
+    const overdueCount = cur.days.filter(d => d.isOverdue).length;
     const pct = cur.days.length ? Math.round((doneCount / cur.days.length) * 100) : 0;
     const modeName = cur.totalDays <= 3 ? "초단기 벼락치기 코스" : (cur.totalDays <= 14 ? "단기 집중 합격 코스" : "체계적 완성 코스");
-    planSummaryLabel.textContent = `${modeName} (${cur.days.length}일 플랜)`;
+    planSummaryLabel.textContent = cur.restDays > 0
+      ? `${modeName} (${cur.totalDays}일 학습 · 여유 ${cur.restDays}일 분산)`
+      : `${modeName} (${cur.days.length}일 플랜)`;
     planProgressText.textContent = `${doneCount} / ${cur.days.length}일 완료 (${pct}%)`;
     planProgressBar.style.width = `${pct}%`;
 
+    if (overdueCount > 0) {
+      const overdueBar = document.createElement("div");
+      overdueBar.className = "rounded-lg border p-2.5 flex flex-wrap items-center justify-between gap-2";
+      overdueBar.style.borderColor = "var(--warning)";
+      overdueBar.style.backgroundColor = "color-mix(in srgb, var(--warning) 10%, var(--background))";
+      overdueBar.innerHTML = `
+        <div class="text-xs font-semibold" style="color: var(--warning);">
+          지난 일정 중 <strong class="font-bold">${overdueCount}일</strong>이 미완료(밀림) 상태입니다.
+        </div>
+        <button data-preschedule type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-white cursor-pointer touch-manipulation shrink-0" style="background-color: var(--warning);">
+          오늘부터 다시 맞추기
+        </button>`;
+      overdueBar.querySelector("[data-preschedule]").addEventListener("click", () => rescheduleOverdueFromToday(cur));
+      planList.appendChild(overdueBar);
+    }
+
     cur.days.forEach(d => {
       const isDone = !!planState.done[d.id];
+      const isOverdue = !isDone && d.isOverdue;
       const row = document.createElement("div");
       row.className = "rounded-lg border p-3 space-y-2 transition-all";
-      row.style.borderColor = isDone ? "var(--success)" : (d.isToday ? "var(--primary)" : "var(--border)");
+      row.style.borderColor = isDone ? "var(--success)" : (isOverdue ? "var(--warning)" : (d.isToday ? "var(--primary)" : "var(--border)"));
       row.style.backgroundColor = isDone
         ? "color-mix(in srgb, var(--success) 6%, var(--background))"
-        : (d.isToday ? "color-mix(in srgb, var(--primary) 6%, var(--background))" : "var(--background)");
+        : (isOverdue
+            ? "color-mix(in srgb, var(--warning) 7%, var(--background))"
+            : (d.isToday ? "color-mix(in srgb, var(--primary) 6%, var(--background))" : "var(--background)"));
+
+      const overdueBadge = isOverdue
+        ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 text-white" style="background-color: var(--warning);">미완료(밀림)</span>`
+        : "";
 
       row.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="px-2 py-0.5 rounded text-[11px] font-bold shrink-0 ${d.isToday ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)]"}">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold shrink-0 ${d.isToday && !isDone ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)]"}">
               ${d.isToday ? "오늘 · " : ""}Day ${d.dayNum} (${d.dateLabel})
             </span>
+            ${overdueBadge}
             <span class="text-[11px] font-semibold text-[var(--muted-foreground)] truncate">${escapeHtml(d.phase)}</span>
           </div>
           <button data-pdone type="button" class="px-2 py-0.5 rounded text-[11px] font-semibold border cursor-pointer touch-manipulation shrink-0" style="${isDone ? "border-color: var(--success); background: var(--success); color: #ffffff;" : "border-color: var(--border); background: var(--card); color: var(--foreground);"}">
@@ -3282,8 +3384,8 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   savePlanDateBtn.addEventListener("click", () => {
     const val = examDateInput.value;
     if (!val) { alert("시험 날짜를 먼저 선택해 주세요."); return; }
-    if (planState.date !== val) {
-      planState = { date: val, done: {} };
+    if (planState.date !== val || !planState.startDate) {
+      planState = { date: val, startDate: toLocalYMD(new Date()), done: {}, customDates: {} };
     }
     saveJson(LS_PLAN_KEY, planState);
     updatePlanButtonBadge();
@@ -3292,7 +3394,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
 
   resetPlanBtn.addEventListener("click", () => {
     if (!confirm("설정한 시험일과 플랜 완료 체크를 초기화할까요?")) return;
-    planState = { date: "", done: {} };
+    planState = { date: "", startDate: "", done: {}, customDates: {} };
     saveJson(LS_PLAN_KEY, planState);
     updatePlanButtonBadge();
     renderPlanModal();
