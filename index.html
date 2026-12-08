@@ -656,6 +656,17 @@
     </div>
   </div>
 
+  <!-- Exit App Confirmation Modal -->
+  <div id="exitAppModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="w-full max-w-xs rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-2xl text-center">
+      <div class="text-base font-bold">앱을 종료하겠습니까?</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="exitAppCancelBtn" type="button" class="py-2.5 px-3 rounded-lg text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">아니오</button>
+        <button id="exitAppConfirmBtn" type="button" class="py-2.5 px-3 rounded-lg text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation">네</button>
+      </div>
+    </div>
+  </div>
+
   <div id="retryWrongBanner" class="hidden fixed bottom-16 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-[var(--card)] border border-[var(--primary)] shadow-lg flex items-center gap-3 text-xs whitespace-nowrap">
     <span class="font-semibold text-[var(--primary)]">오답만 다시 풀기 모드 진행 중</span>
     <button id="exitRetryWrongBtn" type="button" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer touch-manipulation">전체 결과로 복귀</button>
@@ -940,6 +951,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
 
   // ==================== TOP TABS ====================
   let currentTab = "home";
+  let isExitingApp = false;
   const tabHome = document.getElementById("tabHome");
   const tabPractice = document.getElementById("tabPractice");
   const tabExam = document.getElementById("tabExam");
@@ -955,8 +967,20 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   const practiceStatusPill = document.getElementById("practiceStatusPill");
   const examHeaderControls = document.getElementById("examHeaderControls");
 
-  function switchTab(tab) {
+  function pushAppHash(hash, stateObj) {
+    if (isExitingApp) return;
+    try {
+      if (location.hash !== hash) {
+        history.pushState(stateObj, "", hash);
+      }
+    } catch (_) {}
+  }
+
+  function switchTab(tab, fromPopstate = false) {
     currentTab = tab;
+    if (!fromPopstate && tab !== "home") {
+      pushAppHash("#" + tab, { cbtApp: "tab", tab });
+    }
     viewHome.classList.toggle("hidden", tab !== "home");
     viewPractice.classList.toggle("hidden", tab !== "practice");
     viewExam.classList.toggle("hidden", tab !== "exam");
@@ -3145,6 +3169,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     importSyncMsg.classList.add("hidden");
     importCodeBox.value = "";
     syncModal.classList.remove("hidden");
+    pushAppHash("#sync", { cbtApp: "modal", modal: "sync" });
   });
 
   closeSyncBtn.addEventListener("click", () => syncModal.classList.add("hidden"));
@@ -3614,6 +3639,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   openPlanBtn.addEventListener("click", () => {
     renderPlanModal();
     planModal.classList.remove("hidden");
+    pushAppHash("#plan", { cbtApp: "modal", modal: "plan" });
   });
   closePlanBtn.addEventListener("click", () => planModal.classList.add("hidden"));
   planModal.addEventListener("click", e => { if (e.target === planModal) planModal.classList.add("hidden"); });
@@ -3715,6 +3741,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   homeBmBtn.addEventListener("click", () => {
     renderBookmarkModal();
     bookmarkModal.classList.remove("hidden");
+    pushAppHash("#bookmarks", { cbtApp: "modal", modal: "bookmarks" });
   });
   closeBmModalBtn.addEventListener("click", () => bookmarkModal.classList.add("hidden"));
   bookmarkModal.addEventListener("click", e => { if (e.target === bookmarkModal) bookmarkModal.classList.add("hidden"); });
@@ -3794,7 +3821,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
           <button id="hSetPlanBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation">📅 시험일 설정하기</button>
           <button id="hQuickExamBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">2026년 2회 복원 →</button>
         </div>`;
-      homePlanCard.querySelector("#hSetPlanBtn").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); });
+      homePlanCard.querySelector("#hSetPlanBtn").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); pushAppHash("#plan", { cbtApp: "modal", modal: "plan" }); });
       homePlanCard.querySelector("#hQuickExamBtn").addEventListener("click", () => navigateFromPlan({ tab: "practice", exam: "2026-s02", subj: "all", status: "all" }));
       return;
     }
@@ -3822,7 +3849,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
           <button id="hFinWeakBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation">틀린·★ 복습하기 →</button>
           <button id="hFinExamBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">150분 모의고사 →</button>
         </div>`;
-      homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); });
+      homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); pushAppHash("#plan", { cbtApp: "modal", modal: "plan" }); });
       homePlanCard.querySelector("#hFinWeakBtn").addEventListener("click", () => document.getElementById("homeGoWeak").click());
       homePlanCard.querySelector("#hFinExamBtn").addEventListener("click", () => switchTab("exam"));
       return;
@@ -3860,7 +3887,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         ${!hasOverdue ? `<button id="hMarkDoneBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation shrink-0">☐ 완료</button>` : ""}
       </div>`;
 
-    homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); });
+    homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); pushAppHash("#plan", { cbtApp: "modal", modal: "plan" }); });
     homePlanCard.querySelector("#hStartMissionBtn").addEventListener("click", () => navigateFromPlan(nextUnfinished.action));
     const hResBtn = homePlanCard.querySelector("#hRescheduleBtn");
     if (hResBtn) {
@@ -3900,6 +3927,74 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     applyPracticeFilters(true);
   });
 
+  const exitAppModal = document.getElementById("exitAppModal");
+  const exitAppCancelBtn = document.getElementById("exitAppCancelBtn");
+  const exitAppConfirmBtn = document.getElementById("exitAppConfirmBtn");
+
+  document.addEventListener("click", () => {
+    if (isExitingApp) return;
+    if (currentTab === "home" && (location.hash === "" || location.hash === "#root")) {
+      pushAppHash("#home", { cbtApp: "home" });
+    }
+  }, { capture: true, passive: true });
+
+  exitAppCancelBtn.addEventListener("click", () => exitAppModal.classList.add("hidden"));
+  exitAppModal.addEventListener("click", e => { if (e.target === exitAppModal) exitAppModal.classList.add("hidden"); });
+  exitAppConfirmBtn.addEventListener("click", () => {
+    isExitingApp = true;
+    exitAppModal.classList.add("hidden");
+    const backSteps = Math.max(1, history.length - 1);
+    history.go(-backSteps);
+    try { window.close(); } catch (_) {}
+  });
+
+  window.addEventListener("popstate", () => {
+    if (isExitingApp) return;
+    if (!exitAppModal.classList.contains("hidden")) {
+      exitAppModal.classList.add("hidden");
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
+      return;
+    }
+    if (!planModal.classList.contains("hidden")) {
+      planModal.classList.add("hidden");
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
+      return;
+    }
+    if (!bookmarkModal.classList.contains("hidden")) {
+      bookmarkModal.classList.add("hidden");
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
+      return;
+    }
+    if (!syncModal.classList.contains("hidden")) {
+      syncModal.classList.add("hidden");
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
+      return;
+    }
+    if (pJumpPanel.classList.contains("fixed") && !pJumpPanel.classList.contains("hidden")) {
+      pJumpCloseBtn.click();
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
+      return;
+    }
+    if (window.innerWidth < 1024 && !omrPanel.classList.contains("hidden")) {
+      closeMobileOmr.click();
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
+      return;
+    }
+    if (focusMode && (currentTab === "practice" || currentTab === "exam" || currentTab === "summary")) {
+      focusMode = false;
+      saveJson(LS_FOCUS_KEY, false);
+      applyFocusMode();
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
+      return;
+    }
+    if (currentTab !== "home") {
+      switchTab("home", true);
+      return;
+    }
+    exitAppModal.classList.remove("hidden");
+    pushAppHash("#exit", { cbtApp: "exit" });
+  });
+
   // Init
   updateGlobalBookmarkCount();
   updatePlanButtonBadge();
@@ -3907,7 +4002,10 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   restoreExamProgress();
   renderTimer();
   startTimer();
-  switchTab("home");
+  switchTab("home", true);
+  try {
+    history.replaceState({ cbtApp: "root" }, "", "#root");
+  } catch (_) {}
 })();
 </script>
 <script>
