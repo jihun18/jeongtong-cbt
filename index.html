@@ -237,6 +237,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button id="pFocusEnterBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--primary)] text-[var(--primary)] font-semibold hover:opacity-85 cursor-pointer touch-manipulation">문제만 보기</button>
+            <button id="pRetryPoolBtn" type="button" class="hidden px-2.5 py-1 rounded border border-[var(--warning)] text-[var(--warning)] font-semibold hover:opacity-85 cursor-pointer touch-manipulation">전체 다시 풀기</button>
             <button id="pShuffleBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:text-[var(--foreground)] cursor-pointer touch-manipulation">랜덤</button>
             <button id="pResetHistoryBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:text-[var(--foreground)] cursor-pointer touch-manipulation">초기화</button>
             <button id="pJumpToggleBtn" type="button" class="lg:hidden px-2.5 py-1 rounded border border-[var(--border)] text-[var(--foreground)] cursor-pointer touch-manipulation">목록</button>
@@ -258,6 +259,7 @@
           <div id="pFocusBar" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs tabular-nums">
             <span id="pFocusProgress" class="font-bold text-[var(--foreground)] truncate">1 / 1600</span>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button id="pFocusRetryPoolBtn" type="button" class="hidden px-2 py-1 rounded border border-[var(--warning)] text-[var(--warning)] bg-[var(--background)] font-semibold cursor-pointer touch-manipulation">전체 다시</button>
               <button id="pFocusShuffleBtn" type="button" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">랜덤</button>
               <button id="pFocusJumpBtn" type="button" class="lg:hidden px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">목록</button>
               <button id="pFocusExitBtn" type="button" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer touch-manipulation">전체화면 끄기</button>
@@ -288,15 +290,15 @@
 
             <!-- Prev / Re-try / Next Footer -->
             <div class="shrink-0 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-1.5 sm:gap-2">
-              <button id="pPrevBtn" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0">
-                ← 이전 문제
+              <button id="pPrevBtn" type="button" class="px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0 touch-manipulation">
+                ← 이전<span class="hidden sm:inline"> 문제</span>
               </button>
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <button id="pRetryOneBtn" type="button" class="hidden px-2.5 sm:px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer whitespace-nowrap shrink-0">
-                  이 문제 다시 풀기
+              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="pRetryOneBtn" type="button" class="hidden px-2.5 sm:px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer whitespace-nowrap shrink-0 touch-manipulation">
+                  다시 풀기
                 </button>
-                <button id="pNextBtn" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0">
-                  다음 문제 →
+                <button id="pNextBtn" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0 touch-manipulation">
+                  다음<span class="hidden sm:inline"> 문제</span> →
                 </button>
               </div>
             </div>
@@ -1008,6 +1010,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   let pStatusVal = "all";
   let pPool = [];
   let pIdx = 0;
+  let pRetrySession = null; // { keys: Set, answers: {} }
 
   function savePracticePos() {
     if (!pPool.length || !pPool[pIdx]) return;
@@ -1051,6 +1054,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   const pFocusProgress = document.getElementById("pFocusProgress");
   const pFocusEnterBtn = document.getElementById("pFocusEnterBtn");
   const pFocusExitBtn = document.getElementById("pFocusExitBtn");
+  const pFocusRetryPoolBtn = document.getElementById("pFocusRetryPoolBtn");
   const pFocusShuffleBtn = document.getElementById("pFocusShuffleBtn");
   const pFocusJumpBtn = document.getElementById("pFocusJumpBtn");
   const pMobileFilterSummary = document.getElementById("pMobileFilterSummary");
@@ -1059,6 +1063,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   const pStatusBtns = document.querySelectorAll(".p-status-btn");
   const pProgressText = document.getElementById("pProgressText");
   const pStatsText = document.getElementById("pStatsText");
+  const pRetryPoolBtn = document.getElementById("pRetryPoolBtn");
   const pShuffleBtn = document.getElementById("pShuffleBtn");
   const pResetHistoryBtn = document.getElementById("pResetHistoryBtn");
   const pJumpToggleBtn = document.getElementById("pJumpToggleBtn");
@@ -1084,18 +1089,22 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   const pRetryOneBtn = document.getElementById("pRetryOneBtn");
 
   function applyPracticeFilters(resetPos = true) {
-    pPool = ALL_QUESTIONS.filter(item => {
-      if (pExamVal === "restored" && EXAM_META[item.session].kind !== "restored") return false;
-      else if (pExamVal === "real" && EXAM_META[item.session].kind !== "real") return false;
-      else if (pExamVal !== "all" && pExamVal !== "restored" && pExamVal !== "real" && item.session !== pExamVal) return false;
-      if (pSubjVal !== "all" && String(item.subj) !== pSubjVal) return false;
-      const chosen = practiceAns[item.key];
-      const hasAns = chosen !== undefined && chosen !== null;
-      if (pStatusVal === "bookmarked" && !bookmarks[item.key]) return false;
-      if (pStatusVal === "wrong" && !(hasAns && chosen !== item.ans)) return false;
-      if (pStatusVal === "unsolved" && hasAns) return false;
-      return true;
-    });
+    if (pRetrySession) {
+      pPool = ALL_QUESTIONS.filter(item => pRetrySession.keys.has(item.key));
+    } else {
+      pPool = ALL_QUESTIONS.filter(item => {
+        if (pExamVal === "restored" && EXAM_META[item.session].kind !== "restored") return false;
+        else if (pExamVal === "real" && EXAM_META[item.session].kind !== "real") return false;
+        else if (pExamVal !== "all" && pExamVal !== "restored" && pExamVal !== "real" && item.session !== pExamVal) return false;
+        if (pSubjVal !== "all" && String(item.subj) !== pSubjVal) return false;
+        const chosen = practiceAns[item.key];
+        const hasAns = chosen !== undefined && chosen !== null;
+        if (pStatusVal === "bookmarked" && !bookmarks[item.key]) return false;
+        if (pStatusVal === "wrong" && !(hasAns && chosen !== item.ans)) return false;
+        if (pStatusVal === "unsolved" && hasAns) return false;
+        return true;
+      });
+    }
 
     pStatusBtns.forEach(btn => {
       const active = btn.dataset.pstatus === pStatusVal;
@@ -1108,8 +1117,17 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     const examLabel = pExamVal === "all" ? "전체 16세트" : (pExamVal === "restored" ? "2024~2026 복원" : (pExamVal === "real" ? "2019~2022 기출" : EXAM_META[pExamVal].short));
     const subjLabel = pSubjVal === "all" ? "전 과목" : `${pSubjVal}과목`;
     const statusLabelMap = { all: "전체", bookmarked: "★ 체크만", wrong: "틀린 문제", unsolved: "안 푼 문제" };
-    pMobileFilterSummary.textContent = `${examLabel} · ${subjLabel} · ${statusLabelMap[pStatusVal]}`;
+    pMobileFilterSummary.textContent = pRetrySession
+      ? `재풀이 중 (${pPool.length}문항)`
+      : `${examLabel} · ${subjLabel} · ${statusLabelMap[pStatusVal]}`;
     renderPractice();
+  }
+
+  function retryCurrentPracticePool() {
+    if (pPool.length === 0) return;
+    if (!confirm(`현재 목록 ${pPool.length}문항을 기존 기록을 유지한 채 처음부터 다시 풀까요?`)) return;
+    pRetrySession = { keys: new Set(pPool.map(q => q.key)), answers: {} };
+    applyPracticeFilters(true);
   }
 
   let lastRenderedPracticeKey = null;
@@ -1132,8 +1150,16 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       pProgressText.textContent = "0 / 0";
       pFocusProgress.textContent = "0 / 0";
       pJumpGrid.innerHTML = "";
+      pRetryPoolBtn.classList.add("hidden");
+      pFocusRetryPoolBtn.classList.add("hidden");
       return;
     }
+
+    const hasAnsweredInPool = pRetrySession
+      ? Object.keys(pRetrySession.answers).length > 0
+      : pPool.some(q => practiceAns[q.key] !== undefined && practiceAns[q.key] !== null);
+    pRetryPoolBtn.classList.toggle("hidden", !hasAnsweredInPool);
+    pFocusRetryPoolBtn.classList.toggle("hidden", !hasAnsweredInPool);
 
     pEmptyState.classList.add("hidden");
     pCard.classList.remove("hidden");
@@ -1154,7 +1180,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
 
     renderExhibitInto(pExhibit, item.exhibit);
 
-    const chosen = practiceAns[item.key];
+    const chosen = pRetrySession ? pRetrySession.answers[item.key] : practiceAns[item.key];
     const hasAns = chosen !== undefined && chosen !== null;
     const nums = ["①", "②", "③", "④"];
 
@@ -1183,6 +1209,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         btn.style.borderColor = "var(--border)";
         btn.style.backgroundColor = "var(--background)";
         btn.addEventListener("click", () => {
+          if (pRetrySession) pRetrySession.answers[item.key] = i;
           practiceAns[item.key] = i;
           saveJson(LS_PRAC_KEY, practiceAns);
           renderPractice();
@@ -1242,7 +1269,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     groups.forEach(g => {
       const meta = EXAM_META[g.session] || { title: g.session, short: g.session };
       const solvedCount = g.entries.filter(({ item }) => {
-        const c = practiceAns[item.key];
+        const c = pRetrySession ? pRetrySession.answers[item.key] : practiceAns[item.key];
         return c !== undefined && c !== null;
       }).length;
       const isCurGroup = g.session === curSession;
@@ -1264,7 +1291,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       g.entries.forEach(({ item, idx }) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        const c = practiceAns[item.key];
+        const c = pRetrySession ? pRetrySession.answers[item.key] : practiceAns[item.key];
         const hasAns = c !== undefined && c !== null;
         const isBm = !!bookmarks[item.key];
         const isCur = idx === pIdx;
@@ -1307,12 +1334,13 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     });
   }
 
-  pExamFilter.addEventListener("change", () => { pExamVal = pExamFilter.value; applyPracticeFilters(true); });
-  pSubjFilter.addEventListener("change", () => { pSubjVal = pSubjFilter.value; applyPracticeFilters(true); });
+  pExamFilter.addEventListener("change", () => { pRetrySession = null; pExamVal = pExamFilter.value; applyPracticeFilters(true); });
+  pSubjFilter.addEventListener("change", () => { pRetrySession = null; pSubjVal = pSubjFilter.value; applyPracticeFilters(true); });
   pStatusBtns.forEach(btn => {
-    btn.addEventListener("click", () => { pStatusVal = btn.dataset.pstatus; applyPracticeFilters(true); });
+    btn.addEventListener("click", () => { pRetrySession = null; pStatusVal = btn.dataset.pstatus; applyPracticeFilters(true); });
   });
   pShowAllBtn.addEventListener("click", () => {
+    pRetrySession = null;
     pExamVal = "all"; pSubjVal = "all"; pStatusVal = "all";
     pExamFilter.value = "all"; pSubjFilter.value = "all";
     applyPracticeFilters(true);
@@ -1325,9 +1353,14 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   });
   pRetryOneBtn.addEventListener("click", () => {
     if (pPool.length === 0) return;
-    delete practiceAns[pPool[pIdx].key];
-    saveJson(LS_PRAC_KEY, practiceAns);
-    renderPractice();
+    if (pRetrySession) {
+      delete pRetrySession.answers[pPool[pIdx].key];
+      renderPractice();
+    } else {
+      delete practiceAns[pPool[pIdx].key];
+      saveJson(LS_PRAC_KEY, practiceAns);
+      renderPractice();
+    }
   });
   pPrevBtn.addEventListener("click", () => { if (pIdx > 0) { pIdx--; renderPractice(); } });
   pNextBtn.addEventListener("click", () => { if (pIdx < pPool.length - 1) { pIdx++; renderPractice(); } });
@@ -1338,8 +1371,11 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     pIdx = next;
     renderPractice();
   });
+  pRetryPoolBtn.addEventListener("click", retryCurrentPracticePool);
+  pFocusRetryPoolBtn.addEventListener("click", retryCurrentPracticePool);
   pResetHistoryBtn.addEventListener("click", () => {
     if (!confirm("연습 모드의 풀이 기록(정답/오답 내역)을 초기화할까요? (체크★ 목록은 유지됩니다)")) return;
+    pRetrySession = null;
     practiceAns = {};
     saveJson(LS_PRAC_KEY, practiceAns);
     applyPracticeFilters(true);
@@ -3419,6 +3455,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       cHasAutoPositioned = true;
       switchTab("summary");
     } else if (action.tab === "practice") {
+      pRetrySession = null;
       const savedPrac = loadJson(LS_PRAC_POS_KEY, null);
       pExamVal = action.exam || "all";
       pExamFilter.value = pExamVal;
@@ -3660,6 +3697,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         <div class="text-xs sm:text-sm font-medium text-[var(--foreground)] line-clamp-2 leading-snug">${escapeHtml(q.q)}</div>`;
       btn.addEventListener("click", () => {
         bookmarkModal.classList.add("hidden");
+        pRetrySession = null;
         pExamVal = "all";
         pSubjVal = "all";
         pStatusVal = "all";
@@ -3852,6 +3890,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       const c = practiceAns[q.key];
       return c !== undefined && c !== null && c !== q.ans;
     });
+    pRetrySession = null;
     pExamVal = "all";
     pExamFilter.value = "all";
     pSubjVal = "all";
