@@ -1268,15 +1268,18 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
           }
         }
         if (Array.isArray(rec.retryAnswers) && rec.retryAnswers.length === 100) {
-          const retryTs = Number(rec.retryUpdatedAt) || (baseTs + 1);
+          const fallbackRetryTs = Number(rec.retryUpdatedAt) || (baseTs + 1);
+          const tsMap = (rec.retryTsMap && typeof rec.retryTsMap === "object") ? rec.retryTsMap : null;
           for (let idx = 0; idx < rec.retryAnswers.length; idx++) {
             const ra = rec.retryAnswers[idx];
+            if (ra === null || ra === undefined) continue;
             const origA = Array.isArray(rec.answers) ? rec.answers[idx] : null;
-            if (ra !== null && ra !== undefined && ra !== origA) {
-              const key = `${rec.session}-${idx + 1}`;
-              if (!map[key] || retryTs >= map[key].ts) {
-                map[key] = { ans: ra, ts: retryTs, source: "retry" };
-              }
+            const hasPerQTs = tsMap && tsMap[idx] !== undefined;
+            if (!hasPerQTs && ra === origA) continue;
+            const retryTs = hasPerQTs ? Number(tsMap[idx]) : fallbackRetryTs;
+            const key = `${rec.session}-${idx + 1}`;
+            if (!map[key] || retryTs >= map[key].ts) {
+              map[key] = { ans: ra, ts: retryTs, source: "retry" };
             }
           }
         }
@@ -1336,12 +1339,13 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   let lastRenderedPracticeKey = null;
 
   function renderPractice() {
-    // Stats across ALL 300 questions
+    // Unified stats across ALL 2,000 questions (Practice + Mock Exam + Retry)
+    const unifiedMap = buildUnifiedRecordMap();
     let okCount = 0, badCount = 0;
     ALL_QUESTIONS.forEach(q => {
-      const c = practiceAns[q.key];
-      if (c !== undefined && c !== null) {
-        if (isCorrectAnswer(q, c)) okCount++;
+      const rec = unifiedMap[q.key];
+      if (rec) {
+        if (isCorrectAnswer(q, rec.ans)) okCount++;
         else badCount++;
       }
     });
@@ -1708,6 +1712,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
   let isGraded = false;
   let retryWrongMode = false;
   let retrySourceRecordId = null;
+  let retryActiveTs = {};
   let activeIndices = Array.from({ length: 100 }, (_, i) => i);
   let wnFilter = "wrong";
 
@@ -1872,6 +1877,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     timerAnchorSec = 9000;
     isPaused = false;
     retrySourceRecordId = null;
+    retryActiveTs = {};
     submitExamBtn.textContent = "답안 제출";
     omrSubmitBtn.textContent = "최종 채점 및 결과 확인";
     renderTimer();
@@ -1940,6 +1946,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
         }
         btn.addEventListener("click", () => {
           examAnswers[qIdx] = i;
+          if (retryWrongMode) retryActiveTs[qIdx] = Date.now();
           renderExamQuestion();
           renderOMR();
         });
@@ -2094,12 +2101,14 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
       if (targetRec) {
         targetRec.retryAnswers = [...examAnswers];
         targetRec.retryUpdatedAt = Date.now();
+        targetRec.retryTsMap = { ...(targetRec.retryTsMap || {}), ...retryActiveTs };
         saveJson(LS_EXAM_HIST_KEY, examHistory);
         // Restore original graded answers in exam view so original record stays intact
         examAnswers = [...targetRec.answers];
       }
       retryWrongMode = false;
       retrySourceRecordId = null;
+      retryActiveTs = {};
       retryWrongBanner.classList.add("hidden");
       activeIndices = Array.from({ length: 100 }, (_, i) => i);
       isGraded = true;
@@ -2438,6 +2447,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     wrongIdxs.forEach(i => { examAnswers[i] = null; });
     retryWrongMode = true;
     retrySourceRecordId = rec.id;
+    retryActiveTs = {};
     activeIndices = wrongIdxs;
     currentIndex = 0;
     retryWrongBanner.classList.remove("hidden");
@@ -2607,7 +2617,7 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     "subj": 1,
     "cat": "8. 신호해석 · 채널부호화 · 전송계위",
     "title": "PDH(T1/E1) · SDH(STM-1) 디지털 전송 계위",
-    "body": "PDH(비동기식 디지털 계위)는 북미식 T1(PCM-24: 24채널, 193비트/프레임, 1.544Mbps, μ-law 15절선)과 유럽식 E1(PCM-32: 32채널[통화30+신호/동기2], 256비트/프레임, 2.048Mbps, A-law 13절선)이 있으며, 다중화·역다중화 시 단계별로 풀어야 하는 단점이 있습니다. 이를 해결한 동기식 광전송 표준 SDH(ITU-T, 북미 SONET 대응)는 기본 프레임 STM-1(9행×270열×8비트×8,000Hz = 155.52Mbps)을 사용하며 포인터 기능으로 고속 신호에서 저속 채널을 직접 분기·삽입(ADM)할 수 있습니다.",
+    "body": "PDH(준동기식 디지털 계위, Plesiochronous Digital Hierarchy)는 북미식 T1(PCM-24: 24채널, 193비트/프레임, 1.544Mbps, μ-law 15절선)과 유럽식 E1(PCM-32: 32채널[통화30+신호/동기2], 256비트/프레임, 2.048Mbps, A-law 13절선)이 있으며, 다중화·역다중화 시 단계별로 풀어야 하는 단점이 있습니다. 이를 해결한 동기식 광전송 표준 SDH(ITU-T, 북미 SONET 대응)는 기본 프레임 STM-1(9행×270열×8비트×8,000Hz = 155.52Mbps)을 사용하며 포인터 기능으로 고속 신호에서 저속 채널을 직접 분기·삽입(ADM)할 수 있습니다.",
     "tip": "T1=24ch·193bit·1.544Mbps(μ-law) / E1=32ch·256bit·2.048Mbps(A-law) / SDH STM-1 = 155.52Mbps(9×270바이트)!"
   },
   {
@@ -2879,16 +2889,16 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     "subj": 3,
     "cat": "7. 광전송망 · 가입자망 · 인증 · 관제",
     "title": "방송통신 · 소프트웨어 인증 제도 (KC · TTA · GS 인증)",
-    "body": "① KC 인증(방송통신기자재 적합성평가): 전파법에 따라 전자파적합성(EMC)·전파 혼신 방지·인체 안전 기준을 통과한 방송통신기자재에 부여하는 법정 강제 인증(적합인증·적합등록·잠정인증). ② TTA 인증(Verified): 한국정보통신기술협회(TTA)가 통신장비·단말·IoT·보안제품의 표준 적합성과 상호운용성·성능을 시험·인증하는 제도. ③ GS 인증(Good Software): ISO/IEC 25023 국제표준에 따라 소프트웨어의 기능성·신뢰성·사용성·보안성 등 품질을 인증(1·2등급, 공공기관 우선구매 혜택).",
-    "tip": "KC(전파법 법정 적합성평가) · TTA(표준 적합성·상호운용성) · GS(국산 SW 품질 인증 1·2등급) 3종 구분 필수!"
+    "body": "① KC 인증(방송통신기자재 적합성평가): 전파법에 따라 전자파적합성(EMC)·전파 혼신 방지·인체 안전 기준을 통과한 방송통신기자재에 부여하는 법정 강제 인증(적합인증·적합등록·잠정인증). ② TTA 인증(Verified): 한국정보통신기술협회(TTA)가 통신장비·단말·IoT·보안제품의 표준 적합성과 상호운용성·성능을 시험·인증하는 제도. ③ GS 인증(Good Software): ISO/IEC 25023·25041·25051 국제표준에 따라 소프트웨어의 기능성·신뢰성·사용성·보안성 등 품질을 인증(1·2등급, 공공기관 우선구매 혜택).",
+    "tip": "KC(전파법 법정 적합성평가) · TTA(표준 적합성·상호운용성) · GS(SW 품질 인증 ISO/IEC 25023·25041·25051, 1·2등급) 3종 구분 필수!"
   },
   {
     "id": "c3-19",
     "subj": 3,
     "cat": "7. 광전송망 · 가입자망 · 인증 · 관제",
     "title": "구내교환 · 교통 · 콘텐츠 관리 (IP-PBX · IP Centrex · TMS · CMS)",
-    "body": "기업 음성망: IP-PBX는 기업 구내에 직접 설치·운용하는 IP 교환기이고, IP Centrex는 구내 교환기 없이 통신사업자 망의 교환 설비를 임대해 내선·착신전환 등을 받는 호스팅형 서비스이며, SIP 트렁킹은 구내 교환기와 사업자 망을 SIP IP 회선으로 연결합니다. TMS(Traffic Management System / Telematics)는 도로 교통량·속도·사고 정보를 수집·분석해 최적 신호·교통관제를 수행하며, CMS(Contents Management System)는 디지털 사이니지·웹·미디어 콘텐츠의 제작·편성·배포를 통합 관리합니다.",
-    "tip": "IP-PBX(구내 직접 구축) vs IP Centrex(사업자 망 임대형)! TMS(교통/차량 관제) · CMS(콘텐츠 통합관리)!"
+    "body": "기업 음성망: IP-PBX는 기업 구내에 직접 설치·운용하는 IP 교환기이고, IP Centrex는 구내 교환기 없이 통신사업자 망의 교환 설비를 임대해 내선·착신전환 등을 받는 호스팅형 서비스이며, SIP 트렁킹은 구내 교환기와 사업자 망을 SIP IP 회선으로 연결합니다. TMS는 문맥에 따라 인터넷·통신설비의 단말·트래픽 관리 시스템(Terminal/Traffic Management System) 또는 지능형 교통관리시스템을 의미하며, CMS(Contents/Central Management System)는 미디어 콘텐츠나 다수 설비·장비의 중앙 통합 관리를 수행합니다.",
+    "tip": "IP-PBX(구내 직접 구축) vs IP Centrex(사업자 망 임대형)! TMS(단말·트래픽/교통 관리) · CMS(콘텐츠·중앙 통합관리)!"
   },
   {
     "id": "c4-1",
@@ -3159,8 +3169,8 @@ EXAM_BANK["2019-01"] = [{"n": 1, "subj": 1, "q": "다음 중 정전압 회로에
     "subj": 5,
     "cat": "7. 정보통신공사 감리 절차 · 설계도서 · 공사 종류",
     "title": "정보통신공사 감리 절차 · 설계도서 · 감리결과보고서 · 공사 종류",
-    "body": "정보통신공사는 통신설비공사(교환·전송·구내통신·이동통신·방송공동수신), 방송설비공사, 정보설비공사(정보제어·보안·지능형교통체계·스마트홈) 등으로 분류됩니다. 감리 절차는 착공 전 설계도서 검토 → 시공 중 공정·품질·안전 관리 및 자재 검수(부적합 시 발주자 동의 받아 재시공·공사중지명령) → 준공 검사 → 발주자에게 '감리결과보고서' 제출 순으로 진행됩니다. 감리를 실시한 공사는 발주자가 감리결과보고서 사본을 시장·군수·구청장에게 제출해 사용전검사를 갈음할 수 있으며, 설계도서(실시·준공설계도서)가 변경된 경우 변경된 도서를 보관(실시설계도서 5년)해야 합니다.",
-    "tip": "감리 실시 공사는 감리결과보고서 제출로 사용전검사 제외 대상! 설계도서 변경 시 '변경 전 도서 포함 전부'가 아니라 '변경된 설계도서'를 보관합니다."
+    "body": "「정보통신공사업법 시행령」 제2조상 정보통신공사는 통신설비공사, 방송설비공사, 정보설비공사, 기타설비공사, 부대공사 및 유지보수공사로 분류됩니다. 감리 절차는 착공 전 설계도서 검토 → 시공 중 공정·품질·안전 관리 및 자재 검수(부적합 시 발주자 동의 받아 재시공·공사중지명령) → 준공 검사 → 발주자에게 감리결과보고서 제출 순이며, 감리 실시 공사는 사용전검사 제외 대상입니다. 시행령 제7조상 설계도서 보관기간은 ① 공사 목적물 소유자(또는 관리주체): 실시·준공설계도서를 목적물 폐지 시까지, ② 설계 용역업자: 실시설계도서를 준공 후 5년간, ③ 감리 용역업자: 준공설계도서를 하자담보책임기간 종료 시까지 보관(변경 시 변경된 도서 보관)합니다.",
+    "tip": "시행령 제7조 보관기간 3종 암기: 소유자(목적물 폐지까지) · 설계 용역업자(준공 후 5년) · 감리 용역업자(하자담보책임기간 종료까지)!"
   }
 ];
   const CHEAT_SHEETS = [
