@@ -1,8 +1,9 @@
-// sw v5 (100% offline local Tailwind + KaTeX + unified nav cache sync)
-const CACHE_NAME = "jeongtong-cbt-v5";
+// sw v6 (100% offline local Tailwind + KaTeX + unified nav cache sync)
+const CACHE_NAME = "jeongtong-cbt-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./planner.js",
   "./manifest.json",
   "./icon-192.png?v=3",
   "./icon-512.png?v=3",
