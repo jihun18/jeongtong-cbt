@@ -56,7 +56,7 @@
 - 채점 후 성적·오답노트에서 **오답만 다시 풀기** 모드로 재응시할 때 최초 응시 성적을 덮어쓰지 않고 보존하며, 최초 성적 대비 재도전 보완 결과를 함께 표시합니다.
 
 ### 5. 수식 렌더링 · 오프라인 내장 이미지 · 모바일 PWA
-- **완전 오프라인 로컬 자산 (외부 CDN 0건)**: 정적 빌드된 Tailwind CSS(`vendor/tailwind.css`)와 KaTeX 0.16.11(`vendor/katex/` CSS·JS·20개 woff2 폰트), 그리고 236개 Base64 이미지를 모두 로컬에 내장하고 `sw.js(v4)`로 프리캐싱해 인터넷 연결 없이도 100% 동일하게 동작합니다.
+- **완전 오프라인 로컬 자산 (외부 CDN 0건)**: 정적 빌드된 Tailwind CSS(`vendor/tailwind.css`)와 KaTeX 0.16.11(`vendor/katex/` CSS·JS·20개 woff2 폰트), 그리고 236개 Base64 이미지를 모두 로컬에 내장하고 `sw.js(v5)`로 프리캐싱해 인터넷 연결 없이도 100% 동일하게 동작합니다.
 - **236개 이미지 Base64 완전 내장**: 문제 참고 그림(124개)과 보기 그림(112개)을 모두 Base64로 내장해 외부 링크 만료나 오프라인에서도 정상 표시됩니다.
 - **PWA 설치 & 모바일 뒤로가기 지원**: 실제 URL 해시 히스토리 기반으로 뒤로가기 시 `모달 닫기 → 목록/OMR 패널 닫기 → 집중 모드 해제 → 홈 복귀 → 종료 확인 팝업` 순으로 자연스럽게 동작합니다.
 - **PC ↔ 모바일 기록 동기화**: `백업·복원`에서 동기화 코드를 복사/붙여넣기해 체크(`★`)·풀이 기록·개념 완료·D-Day 플랜을 합치기 또는 덮어쓰기로 이전할 수 있습니다.
@@ -131,7 +131,7 @@ info-comm-cbt/
 │   ├── tailwind.css        # 정적 빌드 Tailwind CSS (외부 CDN 의존 제거)
 │   └── katex/              # KaTeX 0.16.11 로컬 CSS · JS · woff2 폰트 20개
 ├── manifest.json   # PWA 매니페스트 (정통기 CBT)
-├── sw.js           # Service Worker v4 (핵심·vendor 자산 프리캐싱 + 네트워크 우선 오프라인 폴백)
+├── sw.js           # Service Worker v5 (핵심·vendor 자산 프리캐싱 + 네트워크 우선 오프라인 캐시 동기화)
 ├── icon-192.png    # PWA 앱 아이콘 (192x192)
 ├── icon-512.png    # PWA 앱 아이콘 (512x512)
 └── README.md       # 프로젝트 소개 및 개발·검수 정리 문서
@@ -139,7 +139,7 @@ info-comm-cbt/
 
 ### 로컬 저장소(`localStorage`) 키
 - `ic_cbt_practice_v1` / `ic_cbt_practice_ts_v1` / `ic_cbt_practice_pos_v1`: 연습 모드 풀이 기록·타임스탬프 및 마지막 위치·필터
-- `ic_cbt_exam_progress_v1` / `ic_cbt_exam_history_v1`: 진행 중인 실전 모의고사 상태 및 제출 완료한 성적·오답노트 영구 기록(최대 30회)
+- `ic_cbt_exam_progress_v1` / `ic_cbt_exam_history_v1` / `ic_cbt_exam_latest_v1`: 진행 중인 실전 모의고사 상태, 성적·오답노트 열람 기록(최대 30회), 문항별 최신 모의고사 학습 기록(30회 초과 시에도 영구 보존)
 - `ic_cbt_bookmarks_v1`: `★ 체크` 문항 목록
 - `ic_cbt_concepts_v1` / `ic_cbt_concept_view_v1`: 개념 마스터 완료 상태 및 보기 모드
 - `ic_cbt_plan_v1` / `ic_cbt_focus_v1`: D-Day 플랜 설정·완료·재조정 일정 및 집중 모드 설정

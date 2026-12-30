@@ -1,5 +1,5 @@
-// sw v4 (100% offline local Tailwind + KaTeX)
-const CACHE_NAME = "jeongtong-cbt-v4";
+// sw v5 (100% offline local Tailwind + KaTeX + unified nav cache sync)
+const CACHE_NAME = "jeongtong-cbt-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -55,7 +55,15 @@ self.addEventListener("fetch", (event) => {
       .then((res) => {
         if (res && res.status === 200 && res.type === "basic") {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+          const cloneRoot = isNav ? res.clone() : null;
+          const cloneIdx = isNav ? res.clone() : null;
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, clone).catch(() => {});
+            if (isNav) {
+              cache.put("./", cloneRoot).catch(() => {});
+              cache.put("./index.html", cloneIdx).catch(() => {});
+            }
+          }).catch(() => {});
         }
         return res;
       })
